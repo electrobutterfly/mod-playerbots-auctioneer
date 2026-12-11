@@ -880,7 +880,7 @@ void PlayerbotFactory::Randomize(bool incremental)
     // incremental one we preserve auction-eligible items so bots don't lose
     // accumulated loot every time they re-randomize.
     ClearInventory(incremental);
-    bot->RemoveAllSpellCooldown();
+    bot->GetSpellHistory()->ResetAllCooldowns();
     UnbindInstance();
 
     bot->GiveLevel(level);
