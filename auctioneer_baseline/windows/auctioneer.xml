@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Task Scheduler template: refresh the mod-playerbots-auctioneer baseline
+  every 12 hours (03:00 and 15:00 with the times below). This is the
+  Windows counterpart of the cron file and the systemd timer next to this
+  folder.
+
+  Before importing, replace the three C:\path\to\... placeholders below:
+    - the folder holding auctioneer.py (once in Arguments, once in
+      WorkingDirectory)
+    - the file your auctioneer.conf lives in
+
+  Import: Task Scheduler -> Import Task... -> pick this file. The dialog
+  suggests a task name based on the file name; "AuctioneerBaseline" is a
+  good one. See WINDOWS.md in the module root for the full instructions.
+
+  Notes:
+    - The 12-hour interval matches the source mirror's update cadence.
+      Do not make it shorter - the mirror rate-limits, and an over-eager
+      IP can get banned.
+    - No <Priority> element on purpose: Task Scheduler tasks already run
+      at "Below Normal" priority by default, which is in the same spirit
+      as the nice -n 10 in the systemd unit.
+-->
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>Downloads fresh Auctioneer scan data and refreshes the auctioneer baseline tables every 12 hours.</Description>
+  </RegistrationInfo>
+  <Triggers>
+    <TimeTrigger>
+      <StartBoundary>2026-01-01T03:00:00</StartBoundary>
+      <Repetition>
+        <Interval>PT12H</Interval>
+        <StopAtDurationEnd>false</StopAtDurationEnd>
+      </Repetition>
+      <Enabled>true</Enabled>
+    </TimeTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings>
+      <StopOnIdleEnd>false</StopOnIdleEnd>
+      <RestartOnIdle>false</RestartOnIdle>
+    </IdleSettings>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT2H</ExecutionTimeLimit>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>python</Command>
+      <Arguments>"C:\path\to\modules\mod-playerbots-auctioneer\auctioneer_baseline\auctioneer.py" run --config "C:\path\to\auctioneer-baseline\auctioneer.conf"</Arguments>
+      <WorkingDirectory>C:\path\to\modules\mod-playerbots-auctioneer\auctioneer_baseline</WorkingDirectory>
+    </Exec>
+  </Actions>
+</Task>

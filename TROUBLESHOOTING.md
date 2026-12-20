@@ -15,7 +15,7 @@ The diagnostic mode is verbose. It is meant to be enabled for a specific investi
 
 Three steps.
 
-### Step 1 — enable the diagnostic switch
+### Step 1 - enable the diagnostic switch
 
 In `env/etc/modules/playerbots_auction.conf`:
 
@@ -25,7 +25,7 @@ Playerbots.DebugAuction = 1
 
 
 
-That is the minimum. For the very verbose per-sale filter breakdown — every item scanned, every reason it was rejected — also set:
+That is the minimum. For the very verbose per-sale filter breakdown - every item scanned, every reason it was rejected - also set:
 
 ```bash
 Playerbots.Auction.RunAnalysis = 1
@@ -35,7 +35,7 @@ Playerbots.Auction.RunAnalysis = 1
 
 `RunAnalysis` is intended for tuning `MinSellQuality`, `MinSellValueCopper`, `SellFullStacksOnly` and the other sell filters. **Do not leave it on in production.**
 
-### Step 2 — raise the logger level
+### Step 2 - raise the logger level
 
 `DebugAuction` sends its output through the `playerbots` logger. By default the logger is at level 4 (Info), which is too low to capture the `[AH-TRACE]` and `[BAG]` lines. Change it in `env/etc/worldserver.conf`:
 
@@ -47,11 +47,11 @@ Appender.Console=1,5,0,"1 9 3 6 5 8"
 
 
 
-Level `5` means Debug. `Appender.Playerbots` writes to `logs/Playerbots.log`. The logger line sends Debug output to both the console and the file — remove `Console` if you want file-only. The `Appender.Console` line raises the console appender's own level to Debug so `Console` in the logger line actually produces output.
+Level `5` means Debug. `Appender.Playerbots` writes to `logs/Playerbots.log`. The logger line sends Debug output to both the console and the file - remove `Console` if you want file-only. The `Appender.Console` line raises the console appender's own level to Debug so `Console` in the logger line actually produces output.
 
 Restart the worldserver (or run `.reload config`) for the changes to take effect.
 
-### Step 3 — reproduce the problem
+### Step 3 - reproduce the problem
 
 Let the server run until the bot behavior you want to investigate has happened. A single AH visit is usually enough. If the problem is "no bots visit the AH at all", let it run for at least an hour.
 
@@ -169,7 +169,7 @@ The `listed` line is the one to watch for a successful sale. `relist=yes` means 
 
 
 
-Each `vendoring` line is one item leaving the bot's bags for a vendor. `usage=12` means the item was classified `ITEM_USAGE_VENDOR` — the bot had already decided it was not AH-worthy, not useful, not a quest item, and not protected.
+Each `vendoring` line is one item leaving the bot's bags for a vendor. `usage=12` means the item was classified `ITEM_USAGE_VENDOR` - the bot had already decided it was not AH-worthy, not useful, not a quest item, and not protected.
 
 ### Bag progression markers
 
@@ -183,9 +183,9 @@ Bag equips, purchases and swaps are logged with the `[BAG]` prefix, independent 
 
 
 
-- `bought` — a vendor purchase from the buy-container pass. Only appears at the end of a vendor visit, after the sell and disenchant passes.
-- `equipped` — a container went into a bag slot, either freshly looted, crafted, or bought. If the slot was previously empty, this is the only line for that swap.
-- `displaced` — the container that was in the target slot before this one. Only appears when the slot was previously occupied.
+- `bought` - a vendor purchase from the buy-container pass. Only appears at the end of a vendor visit, after the sell and disenchant passes.
+- `equipped` - a container went into a bag slot, either freshly looted, crafted, or bought. If the slot was previously empty, this is the only line for that swap.
+- `displaced` - the container that was in the target slot before this one. Only appears when the slot was previously occupied.
 
 Under `Playerbots.RandomBotStarterBagMode = 1` most bots already have full bags, so the `[BAG]` stream is dominated by same-size replacements. Under mode 2 a fresh server shows a clear growth curve: slot 19 fills first, then 20, then 21, then 22, then replacements march left-to-right starting at slot 19 again.
 
@@ -223,7 +223,7 @@ The `sellpick` line is the single most useful diagnostic for "why is my bot not 
 | `rejExcluded`     | Item is in `ExcludedItemIds`                                 |
 | `rejExhausted`    | Item has hit `MaxRelistRetries` and is no longer auctionable |
 
-The `candidate pool` line shows the top-5 highest-value items that survived every filter. The bot picks one of these at random — that is why the same bot does not always list the same item.
+The `candidate pool` line shows the top-5 highest-value items that survived every filter. The bot picks one of these at random - that is why the same bot does not always list the same item.
 
 ------
 
@@ -235,9 +235,9 @@ The `candidate pool` line shows the top-5 highest-value items that survived ever
 grep '\[AH-TRACE\]' logs/Playerbots.log | head -5
 ```
 
-If empty, either `DebugAuction = 0` or `Auction.Enabled = 0` or the bots have no reason to visit. Check the visit gates: `AuctionVisit.MinLevel`, `MinBagFillPercent`, `MinGoldCopper`. If those are all satisfied and the bots still do not visit, check `RpgStatusProbWeight.GoAuctioneer` — a value of 0 disables the status entirely.
+If empty, either `DebugAuction = 0` or `Auction.Enabled = 0` or the bots have no reason to visit. Check the visit gates: `AuctionVisit.MinLevel`, `MinBagFillPercent`, `MinGoldCopper`. If those are all satisfied and the bots still do not visit, check `RpgStatusProbWeight.GoAuctioneer` - a value of 0 disables the status entirely.
 
-Also check whether bots are standing at the AH for other reasons. A bot near an auctioneer without an `[AH-TRACE]` line is on a WanderNpc, quest-giver, or travel-hub path — it is not doing AH work, and the AH visit gates never fired for it.
+Also check whether bots are standing at the AH for other reasons. A bot near an auctioneer without an `[AH-TRACE]` line is on a WanderNpc, quest-giver, or travel-hub path - it is not doing AH work, and the AH visit gates never fired for it.
 
 
 ### "My bots go to the AH but never list anything."
@@ -277,11 +277,11 @@ If `price_samples` is very low for those items, they are edge cases that the ref
 
 ### "No gear is appearing on the AH."
 
-Expected. The AH only accepts **BoE** gear that is **not an upgrade** for the looter. Gear that is equipped becomes soulbound and can never reach the AH. Gear that is a quest reward or an elite drop is usually BoP by design. The remaining slice — a tradeable green that is not an upgrade — is a small fraction of total loot at every level.
+Expected. The AH only accepts **BoE** gear that is **not an upgrade** for the looter. Gear that is equipped becomes soulbound and can never reach the AH. Gear that is a quest reward or an elite drop is usually BoP by design. The remaining slice - a tradeable green that is not an upgrade - is a small fraction of total loot at every level.
 
 If you want more gear on the AH:
 
-- Set `Playerbots.Auction.InitSpareInventory = 1`. This seeds a few spare BoE items into each bot's bags during periodic randomization. The effect appears over 24–48 hours as the randomize wave sweeps the population.
+- Set `Playerbots.Auction.InitSpareInventory = 1`. This seeds a few spare BoE items into each bot's bags during periodic randomization. The effect appears over 24-48 hours as the randomize wave sweeps the population.
 
 - Lower `Playerbots.Auction.MinSellValueCopper`. The default of 25 lets low-level greens through; higher values filter them out.
 
@@ -308,13 +308,13 @@ If arrivals are nonzero but `vendoring [` is zero, the sell pass is firing but `
 
 ### "The bot appears to walk through walls."
 
-That is not an auctioneer issue — it is a general mod-playerbots movement characteristic. Pathfinding can produce splines that cut through thin geometry or through doorways that are not visible from the observer's angle. The auctioneer does not affect movement.
+That is not an auctioneer issue - it is a general mod-playerbots movement characteristic. Pathfinding can produce splines that cut through thin geometry or through doorways that are not visible from the observer's angle. The auctioneer does not affect movement.
 
 
 
 ### "Bots are competing with each other (or with themselves) on the same listing."
 
-The pricing code excludes the bot's own listings from the market reference, so a bot listing multiple stacks of the same item will not undercut itself. If you still see multiple listings at wildly different prices for the same item, check the `listed` lines for those visits — the two prices should be within the undercut band of each other, not a clean gap.
+The pricing code excludes the bot's own listings from the market reference, so a bot listing multiple stacks of the same item will not undercut itself. If you still see multiple listings at wildly different prices for the same item, check the `listed` lines for those visits - the two prices should be within the undercut band of each other, not a clean gap.
 
 
 
@@ -328,9 +328,9 @@ grep -c '\[BAG\]' logs/Playerbots.log
 
 If that is zero on a server that has been up for more than an hour, the bot population is not looting any containers. Check:
 
-- `Playerbots.Loot.BagMinSlots` — surplus containers below this size are left on the corpse. This does not affect the equip path (a small container that upgrades a bot's bag is still looted and equipped), it only changes what happens to a container that would have been surplus.
-- `Playerbots.RandomBotStarterBagMode` — under either mode, a Death Knight starts at 12×4 and can only upgrade with a 14+ slot container. That is rare as a mob drop. Non-DK classes at low level grow through the full 6 → 8 → 10 → 12 curve because those sizes are common drops.
-- Zone level range — if bots are grinding level-appropriate zones, small containers drop at a normal rate. If the whole population is bunched into a small level range, the drop table is thinner than average.
+- `Playerbots.Loot.BagMinSlots` - surplus containers below this size are left on the corpse. This does not affect the equip path (a small container that upgrades a bot's bag is still looted and equipped), it only changes what happens to a container that would have been surplus.
+- `Playerbots.RandomBotStarterBagMode` - under either mode, a Death Knight starts at 12×4 and can only upgrade with a 14+ slot container. That is rare as a mob drop. Non-DK classes at low level grow through the full 6 → 8 → 10 → 12 curve because those sizes are common drops.
+- Zone level range - if bots are grinding level-appropriate zones, small containers drop at a normal rate. If the whole population is bunched into a small level range, the drop table is thinner than average.
 
 If bags are being equipped but the population stays at small sizes, that is the drop-table limit, not a bug. The two levers are:
 
@@ -374,7 +374,7 @@ To confirm the block is in effect, grep the log for the bot's name with the AH t
 grep '\[AH-TRACE\]' logs/Playerbots.log | grep '<botname>'
 ```
 
-If the bot produces no lines at all while clearly playing (grinding, looting, visiting vendors), the block is active. If it produces `approaching: distToPos=...` lines but never reaches the auctioneer, something else is wrong — that is a movement or pathing issue, not the altbot block.
+If the bot produces no lines at all while clearly playing (grinding, looting, visiting vendors), the block is active. If it produces `approaching: distToPos=...` lines but never reaches the auctioneer, something else is wrong - that is a movement or pathing issue, not the altbot block.
 
 To verify the bot is otherwise behaving normally, check its vendor visits and bag purchases:
 
@@ -388,7 +388,7 @@ Vendor visits and vendor bag purchases are not gated by `AllowAltBots`; only the
 
 ### "Hunters are not upgrading their quivers."
 
-Two things must be true: the hunter must have picked up a bigger quiver (from loot, a vendor purchase, or the auction house), and the equip pipeline must accept the swap. Both are in place — `ItemUsageValue` accepts `ITEM_SUBCLASS_QUIVER` for hunters, `CraftRandomItemAction` allows Leatherworking bots to craft quivers of every size they know, and `BuyContainerAction` searches vendor and AH listings for larger quivers along with bags and pouches.
+Two things must be true: the hunter must have picked up a bigger quiver (from loot, a vendor purchase, or the auction house), and the equip pipeline must accept the swap. Both are in place - `ItemUsageValue` accepts `ITEM_SUBCLASS_QUIVER` for hunters, `CraftRandomItemAction` allows Leatherworking bots to craft quivers of every size they know, and `BuyContainerAction` searches vendor and AH listings for larger quivers along with bags and pouches.
 
 To trace a specific hunter's quiver upgrades:
 
